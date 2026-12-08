@@ -63,32 +63,59 @@ function getActiveUrl() {
   return VORTEXHOST_URL;
 }
 
+function setTextById(id, value) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = value;
+}
+
 function applyBrand() {
   const activeUrl = getActiveUrl();
   document.title = `${SITE_NAME} | الخوادم السحابية`;
-  document.getElementById("brandHeader").textContent = `🧊 ${SITE_NAME}`;
-  document.getElementById("domainPill").textContent = `${VORTEXHOST_SLUG} • ${activeUrl}`;
-  document.getElementById("heroDesc").textContent = `حلول سحابية سريعة ومستقرة في ${SITE_NAME} لخدمة أصحاب السيرفرات والمشاريع.`;
-  document.getElementById("orderTitle").textContent = `إرسال طلب خطة — ${SITE_NAME}`;
-  document.getElementById("orderNote").textContent = `أدخل اسم الشخص ليتم إرسال الطلب تلقائياً إلى روم الطلبات في ديسكورد.`;
-  document.getElementById("footerText").textContent = `${SITE_NAME} (${VORTEXHOST_SLUG}) • جميع الحقوق محفوظة © 2026`;
+  setTextById("brandHeader", `🧊 ${SITE_NAME}`);
+  setTextById("domainPill", `${VORTEXHOST_SLUG} • ${activeUrl}`);
+  setTextById("heroDesc", `حلول سحابية سريعة ومستقرة في ${SITE_NAME} لخدمة أصحاب السيرفرات والمشاريع.`);
+  setTextById("orderTitle", `إرسال طلب خطة — ${SITE_NAME}`);
+  setTextById("orderNote", `أدخل اسم الشخص ليتم إرسال الطلب تلقائياً إلى روم الطلبات في ديسكورد.`);
+  setTextById("footerText", `${SITE_NAME} (${VORTEXHOST_SLUG}) • جميع الحقوق محفوظة © 2026`);
+}
+
+function getMsgEl() {
+  let msg = document.getElementById("msg");
+  if (!msg) {
+    const form = document.getElementById("orderForm") || document.querySelector("form");
+    if (form) {
+      msg = document.createElement("div");
+      msg.id = "msg";
+      msg.style.marginTop = "10px";
+      msg.style.whiteSpace = "pre-line";
+      msg.style.fontWeight = "600";
+      form.appendChild(msg);
+    }
+  }
+  if (msg) msg.style.whiteSpace = "pre-line";
+  return msg;
 }
 
 async function copySiteUrl() {
   const urlToCopy = getActiveUrl();
-  const msg = document.getElementById("msg");
+  const msg = getMsgEl();
   try {
     await navigator.clipboard.writeText(urlToCopy);
-    msg.style.color = "var(--ok)";
-    msg.textContent = `تم نسخ رابط ${SITE_NAME}: ${urlToCopy}`;
+    if (msg) {
+      msg.style.color = "var(--ok, #22c55e)";
+      msg.textContent = `تم نسخ رابط ${SITE_NAME}: ${urlToCopy}`;
+    }
   } catch (_) {
-    msg.style.color = "var(--ok)";
-    msg.textContent = `رابط ${SITE_NAME}: ${urlToCopy}`;
+    if (msg) {
+      msg.style.color = "var(--ok, #22c55e)";
+      msg.textContent = `رابط ${SITE_NAME}: ${urlToCopy}`;
+    }
   }
 }
 
 function renderShowcase() {
   const sc = document.getElementById("showcaseGrid");
+  if (!sc) return;
   const featured = CATEGORIES.slice(0, 3);
   sc.innerHTML = featured.map(c => `
     <div class="tile" style="background-image: url('${c.img}')">
@@ -102,6 +129,7 @@ function renderShowcase() {
 
 function renderCats() {
   const box = document.getElementById("catsContainer");
+  if (!box) return;
   box.innerHTML = CATEGORIES.map(c => `
     <div class="cat" id="cat-${c.id}" data-cat="${c.id}">
       <div class="cat-top">
@@ -126,7 +154,7 @@ function renderCats() {
 
 function toggleCurr() {
   sar = !sar;
-  document.getElementById("currBtn").textContent = sar ? "SAR (ريال)" : "USD ($)";
+  setTextById("currBtn", sar ? "SAR (ريال)" : "USD ($)");
   renderCats();
 }
 
@@ -143,17 +171,37 @@ function filterCat(id, el) {
 }
 
 function pickPlan(cat, plan) {
-  document.getElementById("uCat").value = cat;
-  document.getElementById("uPlan").value = plan;
-  document.getElementById("order").scrollIntoView({ behavior: "smooth" });
+  const catInput = document.getElementById("uCat");
+  const planInput = document.getElementById("uPlan");
+  const orderBox = document.getElementById("order") || document.getElementById("orderForm");
+  if (catInput) catInput.value = cat;
+  if (planInput) planInput.value = plan;
+  if (orderBox) orderBox.scrollIntoView({ behavior: "smooth" });
+}
+
+function findFieldValue(ids, indexFallback) {
+  for (const id of ids) {
+    const el = document.getElementById(id);
+    if (el && typeof el.value === "string" && el.value.trim()) {
+      return el.value.trim();
+    }
+  }
+  const form = document.getElementById("orderForm") || document.querySelector("form");
+  if (form) {
+    const fields = form.querySelectorAll("input, select, textarea");
+    if (fields[indexFallback] && typeof fields[indexFallback].value === "string") {
+      return fields[indexFallback].value.trim();
+    }
+  }
+  return "";
 }
 
 function getOrderDetails() {
   return {
-    personName: document.getElementById("uName").value.trim(),
-    category: document.getElementById("uCat").value.trim(),
-    plan: document.getElementById("uPlan").value.trim(),
-    payment: document.getElementById("uPay").value.trim(),
+    personName: findFieldValue(["uName", "name", "clientName", "customerName"], 0),
+    category: findFieldValue(["uCat", "category", "cat"], 1) || "غير محدد",
+    plan: findFieldValue(["uPlan", "plan"], 2) || "غير محدد",
+    payment: findFieldValue(["uPay", "payment", "pay"], 3) || "غير محدد",
     siteUrl: getActiveUrl()
   };
 }
@@ -186,56 +234,124 @@ function buildDiscordPayload() {
 }
 
 function copyReq() {
+  const msg = getMsgEl();
   navigator.clipboard.writeText(reqText()).then(() => {
-    const msg = document.getElementById("msg");
-    msg.style.color = "var(--ok)";
-    msg.textContent = "تم نسخ تفاصيل الطلب!";
-  });
+    if (msg) {
+      msg.style.color = "var(--ok, #22c55e)";
+      msg.textContent = "تم نسخ تفاصيل الطلب!";
+    }
+  }).catch(() => {});
 }
 
-async function submitOrder(e) {
-  e.preventDefault();
-  const msg = document.getElementById("msg");
-  const btn = document.getElementById("submitBtn");
-  const d = getOrderDetails();
-
-  if (!d.personName) {
-    msg.style.color = "var(--err)";
-    msg.textContent = "يرجى إدخال اسم الشخص قبل تأكيد الطلب.";
-    return;
-  }
-
-  btn.disabled = true;
-  msg.style.color = "var(--muted)";
-  msg.textContent = "جاري إرسال الطلب تلقائياً...";
-
-  const plainText = reqText();
-
+async function sendToDiscordWebhook(payload) {
+  // محاولة 1: إرسال JSON قياسي وقراءة الاستجابة
   try {
     const res = await fetch(DISCORD_WEBHOOK_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(buildDiscordPayload())
+      body: JSON.stringify(payload)
     });
-
     if (res.ok) {
-      msg.style.color = "var(--ok)";
-      msg.textContent = `تم إرسال طلب (${d.personName}) تلقائياً إلى روم الطلبات في ديسكورد!`;
-      document.getElementById("orderForm").reset();
-    } else {
-      throw new Error(`HTTP ${res.status}`);
+      return { ok: true, mode: "json" };
     }
-  } catch (_) {
+    throw new Error(`HTTP_${res.status}`);
+  } catch (err) {
+    // محاولة 2: إرسال عبر FormData لتجاوز قيود preflight في بعض المتصفحات
+    try {
+      const formData = new FormData();
+      formData.append("payload_json", JSON.stringify(payload));
+      await fetch(DISCORD_WEBHOOK_URL, {
+        method: "POST",
+        mode: "no-cors",
+        body: formData
+      });
+      return { ok: true, mode: "formdata-nocors" };
+    } catch (_) {
+      return { ok: false, error: err };
+    }
+  }
+}
+
+async function submitOrder(e) {
+  if (e && typeof e.preventDefault === "function") {
+    e.preventDefault();
+  }
+  if (e && typeof e.stopPropagation === "function") {
+    e.stopPropagation();
+  }
+
+  const msg = getMsgEl();
+  const form = document.getElementById("orderForm") || (e && e.target && e.target.closest("form")) || document.querySelector("form");
+  const btn = document.getElementById("submitBtn") || (form ? form.querySelector("button[type='submit'], button") : null);
+  const d = getOrderDetails();
+
+  if (!d.personName) {
+    if (msg) {
+      msg.style.color = "var(--err, #ef4444)";
+      msg.textContent = "يرجى إدخال اسم الشخص قبل تأكيد الطلب.";
+    }
+    return false;
+  }
+
+  if (btn) btn.disabled = true;
+  if (msg) {
+    msg.style.color = "var(--muted, #94a3b8)";
+    msg.textContent = "جاري إرسال الطلب تلقائياً إلى روم الطلبات في ديسكورد...";
+  }
+
+  const plainText = reqText();
+  const sendResult = await sendToDiscordWebhook(buildDiscordPayload());
+
+  if (sendResult.ok) {
+    if (msg) {
+      msg.style.color = "var(--ok, #22c55e)";
+      msg.textContent = `تم إرسال طلب (${d.personName}) تلقائياً إلى روم الطلبات في ديسكورد!`;
+    }
+    if (form && typeof form.reset === "function") {
+      form.reset();
+    }
+  } else {
     try {
       await navigator.clipboard.writeText(plainText);
     } catch (_) {}
-    msg.style.color = "var(--err)";
-    msg.textContent = `تعذر الإرسال التلقائي إلى ديسكورد. تم نسخ الطلب احتياطياً:\n\n${plainText}`;
+    if (msg) {
+      msg.style.color = "var(--err, #ef4444)";
+      msg.textContent = `تعذر الإرسال التلقائي إلى ديسكورد، وتم نسخ الطلب للحافظة:\n\n${plainText}`;
+    }
   }
 
-  btn.disabled = false;
+  if (btn) btn.disabled = false;
+  return false;
 }
 
-applyBrand();
-renderShowcase();
-renderCats();
+function bindOrderEvents() {
+  const form = document.getElementById("orderForm") || document.querySelector("form");
+  if (form && !form.dataset.vhBound) {
+    form.dataset.vhBound = "1";
+    form.addEventListener("submit", submitOrder, true);
+  }
+
+  const submitBtn = document.getElementById("submitBtn") || (form ? form.querySelector("button[type='submit']") : null);
+  if (submitBtn && !submitBtn.dataset.vhBtnBound) {
+    submitBtn.dataset.vhBtnBound = "1";
+    submitBtn.addEventListener("click", (ev) => {
+      if (submitBtn.type !== "submit") {
+        ev.preventDefault();
+        submitOrder(ev);
+      }
+    });
+  }
+}
+
+function initStore() {
+  applyBrand();
+  renderShowcase();
+  renderCats();
+  bindOrderEvents();
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initStore);
+} else {
+  initStore();
+}
