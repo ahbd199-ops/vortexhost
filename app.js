@@ -3,6 +3,9 @@ const SITE_NAME = "VortexHost";
 const VORTEXHOST_SLUG = "vortexhost";
 const VORTEXHOST_URL = "https://vortexhost.pages.dev";
 
+// رابط Discord Webhook الخاص بروم #الطلبات
+const DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1579893015609344010/z7HviQ8RwPUIcMGZGTsKt3tGoaSEP8ktOwNYuf9SU1bPQCdfjt3yo9Ht-QApO6q1X4x1";
+
 const CATEGORIES = [
   {
     id: "fivem",
@@ -67,7 +70,7 @@ function applyBrand() {
   document.getElementById("domainPill").textContent = `${VORTEXHOST_SLUG} • ${activeUrl}`;
   document.getElementById("heroDesc").textContent = `حلول سحابية سريعة ومستقرة في ${SITE_NAME} لخدمة أصحاب السيرفرات والمشاريع.`;
   document.getElementById("orderTitle").textContent = `إرسال طلب خطة — ${SITE_NAME}`;
-  document.getElementById("orderNote").textContent = `يتم تجهيز تفاصيل الطلب ونسخها تلقائياً للحافظة لتلصقها مباشرة في روم الطلبات في ديسكورد.`;
+  document.getElementById("orderNote").textContent = `أدخل اسم الشخص ليتم إرسال الطلب تلقائياً إلى روم الطلبات في ديسكورد.`;
   document.getElementById("footerText").textContent = `${SITE_NAME} (${VORTEXHOST_SLUG}) • جميع الحقوق محفوظة © 2026`;
 }
 
@@ -145,8 +148,41 @@ function pickPlan(cat, plan) {
   document.getElementById("order").scrollIntoView({ behavior: "smooth" });
 }
 
+function getOrderDetails() {
+  return {
+    personName: document.getElementById("uName").value.trim(),
+    category: document.getElementById("uCat").value.trim(),
+    plan: document.getElementById("uPlan").value.trim(),
+    payment: document.getElementById("uPay").value.trim(),
+    siteUrl: getActiveUrl()
+  };
+}
+
 function reqText() {
-  return `طلب جديد — ${SITE_NAME} (${VORTEXHOST_SLUG}):\n• الاسم: ${document.getElementById("uName").value}\n• القسم: ${document.getElementById("uCat").value}\n• الخطة: ${document.getElementById("uPlan").value}\n• الدفع: ${document.getElementById("uPay").value}\n• الرابط: ${getActiveUrl()}`;
+  const d = getOrderDetails();
+  return `طلب جديد — ${SITE_NAME} (${VORTEXHOST_SLUG}):\n• اسم الشخص: ${d.personName}\n• القسم: ${d.category}\n• الخطة: ${d.plan}\n• الدفع: ${d.payment}\n• الرابط: ${d.siteUrl}`;
+}
+
+function buildDiscordPayload() {
+  const d = getOrderDetails();
+  return {
+    username: `${SITE_NAME} Orders`,
+    content: `طلب جديد من **${d.personName}**`,
+    embeds: [
+      {
+        title: `🧊 طلب خطة جديد — ${SITE_NAME}`,
+        color: 2450155,
+        fields: [
+          { name: "اسم الشخص", value: d.personName, inline: true },
+          { name: "طريقة الدفع", value: d.payment, inline: true },
+          { name: "القسم", value: d.category, inline: false },
+          { name: "الخطة المطلوبة", value: d.plan, inline: false },
+          { name: "رابط الموقع", value: d.siteUrl, inline: false }
+        ],
+        timestamp: new Date().toISOString()
+      }
+    ]
+  };
 }
 
 function copyReq() {
@@ -161,19 +197,42 @@ async function submitOrder(e) {
   e.preventDefault();
   const msg = document.getElementById("msg");
   const btn = document.getElementById("submitBtn");
-  btn.disabled = true;
+  const d = getOrderDetails();
 
-  const text = reqText();
-  try {
-    await navigator.clipboard.writeText(text);
-    msg.style.color = "var(--ok)";
-    msg.textContent = `تم تجهيز طلبك ونسخه تلقائياً للحافظة (الصقه في روم الطلبات في ديسكورد):\n\n${text}`;
-  } catch (_) {
-    msg.style.color = "var(--ok)";
-    msg.textContent = `تم تجهيز طلبك (انسخه والصقه في روم الطلبات في ديسكورد):\n\n${text}`;
+  if (!d.personName) {
+    msg.style.color = "var(--err)";
+    msg.textContent = "يرجى إدخال اسم الشخص قبل تأكيد الطلب.";
+    return;
   }
 
-  document.getElementById("orderForm").reset();
+  btn.disabled = true;
+  msg.style.color = "var(--muted)";
+  msg.textContent = "جاري إرسال الطلب تلقائياً...";
+
+  const plainText = reqText();
+
+  try {
+    const res = await fetch(DISCORD_WEBHOOK_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(buildDiscordPayload())
+    });
+
+    if (res.ok) {
+      msg.style.color = "var(--ok)";
+      msg.textContent = `تم إرسال طلب (${d.personName}) تلقائياً إلى روم الطلبات في ديسكورد!`;
+      document.getElementById("orderForm").reset();
+    } else {
+      throw new Error(`HTTP ${res.status}`);
+    }
+  } catch (_) {
+    try {
+      await navigator.clipboard.writeText(plainText);
+    } catch (_) {}
+    msg.style.color = "var(--err)";
+    msg.textContent = `تعذر الإرسال التلقائي إلى ديسكورد. تم نسخ الطلب احتياطياً:\n\n${plainText}`;
+  }
+
   btn.disabled = false;
 }
 
