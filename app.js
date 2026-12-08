@@ -1,4 +1,4 @@
-// إعدادات المتجر والرابط على P1 (ثيم أحمر وأبيض)
+// إعدادات المتجر والرابط على P1 (أبيض خفيف + أحمر غامق)
 const SITE_NAME = "P1";
 const VORTEXHOST_SLUG = "vortexhost";
 const VORTEXHOST_URL = "https://vortexhost.pages.dev";
@@ -56,20 +56,20 @@ const CATEGORIES = [
 
 let sar = false;
 
-function applyRedWhiteTheme() {
+function applyDeepRedSoftWhiteTheme() {
   const root = document.documentElement;
-  root.style.setProperty("--bg", "#ffffff");
-  root.style.setProperty("--surface", "#ffffff");
-  root.style.setProperty("--card", "#ffffff");
-  root.style.setProperty("--text", "#111827");
-  root.style.setProperty("--muted", "#6b7280");
-  root.style.setProperty("--primary", "#dc2626");
-  root.style.setProperty("--accent", "#ef4444");
-  root.style.setProperty("--border", "#fecaca");
-  root.style.setProperty("--ok", "#dc2626");
-  root.style.setProperty("--err", "#991b1b");
+  root.style.setProperty("--bg", "#f4f2f2");
+  root.style.setProperty("--surface", "#faf8f8");
+  root.style.setProperty("--card", "#faf8f8");
+  root.style.setProperty("--text", "#181414");
+  root.style.setProperty("--muted", "#574d4d");
+  root.style.setProperty("--primary", "#8b0000");
+  root.style.setProperty("--accent", "#a50000");
+  root.style.setProperty("--border", "#e2d5d5");
+  root.style.setProperty("--ok", "#166534");
+  root.style.setProperty("--err", "#7f1d1d");
 
-  const styleId = "p1-red-white-theme";
+  const styleId = "p1-deep-red-soft-white-theme";
   let styleTag = document.getElementById(styleId);
   if (!styleTag) {
     styleTag = document.createElement("style");
@@ -78,61 +78,188 @@ function applyRedWhiteTheme() {
   }
 
   styleTag.textContent = `
-    body, .page, main, section, .container, .wrapper, .content {
-      background-color: #ffffff !important;
-      color: #111827 !important;
+    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
+
+    * {
+      box-sizing: border-box;
     }
-    header, nav, .navbar, .topbar, .hero, .banner {
-      background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%) !important;
-      color: #ffffff !important;
-      border-color: #ef4444 !important;
+
+    body {
+      margin: 0;
+      font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+      background-color: #f4f2f2 !important;
+      color: #181414 !important;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
     }
-    header *, nav *, .navbar *, .topbar *, .hero *, .banner * {
-      color: #ffffff !important;
+
+    header, .navbar, .topbar {
+      background: #faf8f8 !important;
+      color: #181414 !important;
+      border-bottom: 1px solid #dfd0d0 !important;
+      box-shadow: 0 2px 6px rgba(127, 29, 29, 0.06) !important;
     }
-    .card, .cat, .tile, .box, .panel, .plan-card, .order-box, form, input, select, textarea {
-      background-color: #ffffff !important;
-      color: #111827 !important;
-      border: 1px solid #fecaca !important;
-      box-shadow: 0 6px 20px rgba(220, 38, 38, 0.08) !important;
+
+    .hero, .banner {
+      position: relative;
+      background:
+        radial-gradient(circle at 85% 20%, rgba(139, 0, 0, 0.16) 0%, transparent 46%),
+        radial-gradient(circle at 15% 80%, rgba(127, 29, 29, 0.10) 0%, transparent 50%),
+        linear-gradient(180deg, #faf8f8 0%, #f3ecec 100%) !important;
+      color: #181414 !important;
+      border-bottom: 1px solid #d9b8b8 !important;
     }
-    input:focus, select:focus, textarea:focus {
-      outline: 2px solid #dc2626 !important;
-      border-color: #dc2626 !important;
+
+    .hero h1, .hero h2, .banner h1, .banner h2 {
+      color: #5c0000 !important;
+      font-weight: 700 !important;
+      letter-spacing: -0.02em;
     }
-    button, .btn, .btn-p, a.btn {
-      background-color: #dc2626 !important;
-      color: #ffffff !important;
-      border: 1px solid #b91c1c !important;
+
+    .hero p, .banner p {
+      color: #4a3f3f !important;
     }
-    button:hover, .btn:hover, .btn-p:hover, a.btn:hover {
-      background-color: #b91c1c !important;
-      color: #ffffff !important;
+
+    h1, h2, h3 {
+      color: #5c0000 !important;
+      font-weight: 700 !important;
     }
-    .btn-d, .badge, .pill, .tag, .tab {
-      background-color: #fef2f2 !important;
-      color: #dc2626 !important;
-      border: 1px solid #fca5a5 !important;
+
+    .plan-name {
+      color: #181414 !important;
+      font-weight: 700 !important;
+      font-size: 1.12rem;
     }
+
+    .price {
+      color: #8b0000 !important;
+      font-weight: 700 !important;
+    }
+
+    .price span {
+      color: #6b5e5e !important;
+      font-weight: 500 !important;
+      font-size: 0.85em;
+    }
+
+    .card, .cat, .box, .panel, .plan-card, .order-box {
+      background: #faf8f8 !important;
+      color: #181414 !important;
+      border: 1px solid #e2d5d5 !important;
+      border-radius: 14px !important;
+      box-shadow: 0 4px 16px -2px rgba(127, 29, 29, 0.07), 0 1px 4px -1px rgba(24, 20, 20, 0.04) !important;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
+    }
+
+    .card:hover {
+      transform: translateY(-3px) !important;
+      border-color: #991b1b !important;
+      box-shadow: 0 12px 24px -6px rgba(127, 29, 29, 0.18), 0 4px 10px -2px rgba(24, 20, 20, 0.06) !important;
+    }
+
+    .tile {
+      position: relative;
+      overflow: hidden;
+      border-radius: 14px !important;
+      border: 1px solid #d9c5c5 !important;
+      box-shadow: 0 6px 18px rgba(127, 29, 29, 0.12) !important;
+    }
+
+    .tile::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(69, 10, 10, 0.14) 0%, rgba(45, 6, 6, 0.84) 100%);
+      pointer-events: none;
+    }
+
+    .tile .tile-row {
+      position: relative;
+      z-index: 2;
+      background: transparent !important;
+    }
+
+    .tile .tile-title {
+      color: #faf8f8 !important;
+      font-weight: 700 !important;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+    }
+
+    .tab, .badge, .pill, .tag, .btn-d {
+      background: #f5f1f1 !important;
+      color: #4a3f3f !important;
+      border: 1px solid #d6c4c4 !important;
+      border-radius: 999px !important;
+      font-weight: 500 !important;
+      transition: all 0.15s ease !important;
+    }
+
+    .tab:hover {
+      border-color: #8b0000 !important;
+      color: #7f1d1d !important;
+      background: #f5e6e6 !important;
+    }
+
     .tab.active, .tab[aria-selected="true"] {
-      background-color: #dc2626 !important;
-      color: #ffffff !important;
-      border-color: #dc2626 !important;
+      background: #7f1d1d !important;
+      color: #faf8f8 !important;
+      border-color: #7f1d1d !important;
+      box-shadow: 0 4px 12px rgba(127, 29, 29, 0.32) !important;
     }
-    .price, .plan-name, h1, h2, h3 {
-      color: #b91c1c !important;
+
+    button, .btn, .btn-p, a.btn {
+      background: #7f1d1d !important;
+      color: #faf8f8 !important;
+      border: 1px solid #691515 !important;
+      border-radius: 10px !important;
+      font-weight: 600 !important;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease !important;
     }
-    header h1, header h2, header h3, .hero h1, .hero h2, .hero h3 {
-      color: #ffffff !important;
+
+    button:hover, .btn:hover, .btn-p:hover, a.btn:hover {
+      background: #5c0000 !important;
+      border-color: #450000 !important;
+      box-shadow: 0 6px 16px rgba(92, 0, 0, 0.32) !important;
     }
-    .tile .tile-row, .tile .tile-title {
-      background: rgba(153, 27, 27, 0.88) !important;
-      color: #ffffff !important;
+
+    button:active, .btn:active, .btn-p:active, a.btn:active {
+      transform: scale(0.98) !important;
     }
+
+    form {
+      background: #faf8f8 !important;
+      border: 1px solid #e2d5d5 !important;
+      border-radius: 14px !important;
+      box-shadow: 0 4px 16px -2px rgba(127, 29, 29, 0.07) !important;
+    }
+
+    input, select, textarea {
+      background: #f3efef !important;
+      color: #181414 !important;
+      border: 1px solid #d4c2c2 !important;
+      border-radius: 10px !important;
+      padding: 10px 12px !important;
+      font-family: inherit !important;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease !important;
+    }
+
+    input:hover, select:hover, textarea:hover {
+      border-color: #991b1b !important;
+      background: #faf8f8 !important;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none !important;
+      background: #faf8f8 !important;
+      border-color: #7f1d1d !important;
+      box-shadow: 0 0 0 3px rgba(127, 29, 29, 0.18) !important;
+    }
+
     footer {
-      background-color: #fef2f2 !important;
-      color: #991b1b !important;
-      border-top: 2px solid #dc2626 !important;
+      background: #faf8f8 !important;
+      color: #574d4d !important;
+      border-top: 1px solid #dfd0d0 !important;
     }
   `;
 }
@@ -167,7 +294,7 @@ function getMsgEl() {
     if (form) {
       msg = document.createElement("div");
       msg.id = "msg";
-      msg.style.marginTop = "10px";
+      msg.style.marginTop = "12px";
       msg.style.whiteSpace = "pre-line";
       msg.style.fontWeight = "600";
       form.appendChild(msg);
@@ -183,12 +310,12 @@ async function copySiteUrl() {
   try {
     await navigator.clipboard.writeText(urlToCopy);
     if (msg) {
-      msg.style.color = "#dc2626";
+      msg.style.color = "#166534";
       msg.textContent = `تم نسخ رابط ${SITE_NAME}: ${urlToCopy}`;
     }
   } catch (_) {
     if (msg) {
-      msg.style.color = "#dc2626";
+      msg.style.color = "#7f1d1d";
       msg.textContent = `رابط ${SITE_NAME}: ${urlToCopy}`;
     }
   }
@@ -289,7 +416,12 @@ function getOrderDetails() {
 
 function reqText() {
   const d = getOrderDetails();
-  return `طلب جديد — ${SITE_NAME} (${VORTEXHOST_SLUG}):\n• اسم الشخص: ${d.personName}\n• القسم: ${d.category}\n• الخطة: ${d.plan}\n• الدفع: ${d.payment}\n• الرابط: ${d.siteUrl}`;
+  return `طلب جديد — ${SITE_NAME} (${VORTEXHOST_SLUG}):
+• اسم الشخص: ${d.personName}
+• القسم: ${d.category}
+• الخطة: ${d.plan}
+• الدفع: ${d.payment}
+• الرابط: ${d.siteUrl}`;
 }
 
 function buildDiscordPayload() {
@@ -300,7 +432,7 @@ function buildDiscordPayload() {
     embeds: [
       {
         title: `🔴 طلب خطة جديد — ${SITE_NAME}`,
-        color: 14427686,
+        color: 8323072,
         fields: [
           { name: "اسم الشخص", value: d.personName, inline: true },
           { name: "طريقة الدفع", value: d.payment, inline: true },
@@ -318,7 +450,7 @@ function copyReq() {
   const msg = getMsgEl();
   navigator.clipboard.writeText(reqText()).then(() => {
     if (msg) {
-      msg.style.color = "#dc2626";
+      msg.style.color = "#166534";
       msg.textContent = "تم نسخ تفاصيل الطلب!";
     }
   }).catch(() => {});
@@ -366,7 +498,7 @@ async function submitOrder(e) {
 
   if (!d.personName) {
     if (msg) {
-      msg.style.color = "#991b1b";
+      msg.style.color = "#7f1d1d";
       msg.textContent = "يرجى إدخال اسم الشخص قبل تأكيد الطلب.";
     }
     return false;
@@ -374,7 +506,7 @@ async function submitOrder(e) {
 
   if (btn) btn.disabled = true;
   if (msg) {
-    msg.style.color = "#6b7280";
+    msg.style.color = "#574d4d";
     msg.textContent = "جاري إرسال الطلب تلقائياً إلى روم الطلبات في ديسكورد...";
   }
 
@@ -383,7 +515,7 @@ async function submitOrder(e) {
 
   if (sendResult.ok) {
     if (msg) {
-      msg.style.color = "#dc2626";
+      msg.style.color = "#166534";
       msg.textContent = `تم إرسال طلب (${d.personName}) تلقائياً إلى روم الطلبات في ديسكورد!`;
     }
     if (form && typeof form.reset === "function") {
@@ -394,8 +526,10 @@ async function submitOrder(e) {
       await navigator.clipboard.writeText(plainText);
     } catch (_) {}
     if (msg) {
-      msg.style.color = "#991b1b";
-      msg.textContent = `تعذر الإرسال التلقائي إلى ديسكورد، وتم نسخ الطلب للحافظة:\n\n${plainText}`;
+      msg.style.color = "#7f1d1d";
+      msg.textContent = `تعذر الإرسال التلقائي إلى ديسكورد، وتم نسخ الطلب للحافظة:
+
+${plainText}`;
     }
   }
 
@@ -423,7 +557,7 @@ function bindOrderEvents() {
 }
 
 function initStore() {
-  applyRedWhiteTheme();
+  applyDeepRedSoftWhiteTheme();
   applyBrand();
   renderShowcase();
   renderCats();
