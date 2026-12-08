@@ -3,9 +3,6 @@ const SITE_NAME = "VortexHost";
 const VORTEXHOST_SLUG = "vortexhost";
 const VORTEXHOST_URL = "https://vortexhost.pages.dev";
 
-// اختياري: ضع رابط Discord Webhook هنا لإرسال الطلبات مباشرة إلى روم الديسكورد
-const DISCORD_WEBHOOK_URL = "";
-
 const CATEGORIES = [
   {
     id: "fivem",
@@ -70,7 +67,7 @@ function applyBrand() {
   document.getElementById("domainPill").textContent = `${VORTEXHOST_SLUG} • ${activeUrl}`;
   document.getElementById("heroDesc").textContent = `حلول سحابية سريعة ومستقرة في ${SITE_NAME} لخدمة أصحاب السيرفرات والمشاريع.`;
   document.getElementById("orderTitle").textContent = `إرسال طلب خطة — ${SITE_NAME}`;
-  document.getElementById("orderNote").textContent = `يتم تجهيز الطلب ونسخه تلقائياً للحافظة، وإرساله مباشرة إلى ديسكورد عند ضبط رابط Webhook.`;
+  document.getElementById("orderNote").textContent = `يتم تجهيز تفاصيل الطلب ونسخها تلقائياً للحافظة لتلصقها مباشرة في روم الطلبات في ديسكورد.`;
   document.getElementById("footerText").textContent = `${SITE_NAME} (${VORTEXHOST_SLUG}) • جميع الحقوق محفوظة © 2026`;
 }
 
@@ -149,12 +146,7 @@ function pickPlan(cat, plan) {
 }
 
 function reqText() {
-  return `طلب جديد — ${SITE_NAME} (${VORTEXHOST_SLUG}):
-• الاسم: ${document.getElementById("uName").value}
-• القسم: ${document.getElementById("uCat").value}
-• الخطة: ${document.getElementById("uPlan").value}
-• الدفع: ${document.getElementById("uPay").value}
-• الرابط: ${getActiveUrl()}`;
+  return `طلب جديد — ${SITE_NAME} (${VORTEXHOST_SLUG}):\n• الاسم: ${document.getElementById("uName").value}\n• القسم: ${document.getElementById("uCat").value}\n• الخطة: ${document.getElementById("uPlan").value}\n• الدفع: ${document.getElementById("uPay").value}\n• الرابط: ${getActiveUrl()}`;
 }
 
 function copyReq() {
@@ -170,40 +162,18 @@ async function submitOrder(e) {
   const msg = document.getElementById("msg");
   const btn = document.getElementById("submitBtn");
   btn.disabled = true;
-  msg.style.color = "var(--muted)";
-  msg.textContent = "جاري تجهيز الطلب...";
 
   const text = reqText();
-
-  if (DISCORD_WEBHOOK_URL) {
-    try {
-      const res = await fetch(DISCORD_WEBHOOK_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: text })
-      });
-      if (res.ok) {
-        msg.style.color = "var(--ok)";
-        msg.textContent = "تم إرسال طلبك بنجاح إلى ديسكورد!";
-        document.getElementById("orderForm").reset();
-        btn.disabled = false;
-        return;
-      }
-    } catch (_) {}
-  }
-
   try {
     await navigator.clipboard.writeText(text);
     msg.style.color = "var(--ok)";
-    msg.textContent = `تم تجهيز طلبك ونسخه تلقائياً للحافظة:
-
-${text}`;
+    msg.textContent = `تم تجهيز طلبك ونسخه تلقائياً للحافظة (الصقه في روم الطلبات في ديسكورد):\n\n${text}`;
   } catch (_) {
     msg.style.color = "var(--ok)";
-    msg.textContent = `تم تجهيز طلبك:
-
-${text}`;
+    msg.textContent = `تم تجهيز طلبك (انسخه والصقه في روم الطلبات في ديسكورد):\n\n${text}`;
   }
+
+  document.getElementById("orderForm").reset();
   btn.disabled = false;
 }
 
