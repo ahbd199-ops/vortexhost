@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VortexHost | الخوادم السحابية</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="header-actions">
+      <button class="btn btn-d" id="currBtn" onclick="toggleCurr()">USD ($)</button>
+      <button class="btn btn-d" onclick="copySiteUrl()">نسخ رابط VortexHost</button>
+      <a href="#order" class="btn btn-p">اطلب الآن</a>
+    </div>
+    <div class="header-right">
+      <ul class="nav">
+        <li><a href="#top">الرئيسية</a></li>
+        <li><a href="#plans">خدماتنا</a></li>
+        <li><a href="#order">الطلب</a></li>
+      </ul>
+      <a href="#top" class="brand" id="brandHeader"></a>
+    </div>
+  </header>
+
+  <section id="top" class="hero">
+    <div class="domain-pill" id="domainPill"></div>
+    <h1>نقدم أفضل الخدمات<br/>في مجال الخوادم السحابية</h1>
+    <p id="heroDesc"></p>
+    <div class="hero-cta">
+      <a href="#plans" class="btn btn-p">تصفح خدماتنا</a>
+      <button type="button" class="btn btn-d" onclick="copySiteUrl()">مشاركة رابط الموقع</button>
+    </div>
+  </section>
+
+  <section class="showcase" id="showcaseGrid"></section>
+
+  <h2 id="plans" class="sec-title">تصفح خططنا</h2>
+  <div class="tabs">
+    <button class="tab active" data-f="all" onclick="filterCat('all', this)">جميع الخطط</button>
+    <button class="tab" data-f="fivem" onclick="filterCat('fivem', this)">فايف إم</button>
+    <button class="tab" data-f="assettocorsa" onclick="filterCat('assettocorsa', this)">أسيتو كورسا</button>
+    <button class="tab" data-f="minecraft" onclick="filterCat('minecraft', this)">ماين كرافت</button>
+    <button class="tab" data-f="protected" onclick="filterCat('protected', this)">الخوادم المحمية</button>
+  </div>
+
+  <section class="wrap" id="catsContainer"></section>
+
+  <section id="order" class="order-box">
+    <div class="order-card">
+      <h2 id="orderTitle" class="order-title"></h2>
+      <p class="order-note" id="orderNote"></p>
+      <form id="orderForm" onsubmit="submitOrder(event)">
+        <div class="field">
+          <label>الاسم أو حساب الديسكورد</label>
+          <input type="text" id="uName" required placeholder="مثال: abozahra" />
+        </div>
+        <div class="field">
+          <label>القسم</label>
+          <input type="text" id="uCat" value="فايف إم (FiveM)" required />
+        </div>
+        <div class="field">
+          <label>الخطة</label>
+          <input type="text" id="uPlan" value="FiveM Pro" required />
+        </div>
+        <div class="field">
+          <label>طريقة الدفع</label>
+          <select id="uPay">
+            <option value="تحويل بنكي / STC Pay">تحويل بنكي / STC Pay</option>
+            <option value="PayPal">PayPal</option>
+            <option value="USDT">USDT</option>
+          </select>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-p" id="submitBtn">تأكيد الطلب</button>
+          <button type="button" class="btn btn-d" onclick="copyReq()">نسخ تفاصيل الطلب</button>
+        </div>
+        <div id="msg"></div>
+      </form>
+    </div>
+  </section>
+
+  <footer id="footerText"></footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
