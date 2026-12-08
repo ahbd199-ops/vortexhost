@@ -1,5 +1,5 @@
-// إعدادات المتجر والرابط على VortexHost
-const SITE_NAME = "VortexHost";
+// إعدادات المتجر والرابط على P1 (ثيم أحمر وأبيض)
+const SITE_NAME = "P1";
 const VORTEXHOST_SLUG = "vortexhost";
 const VORTEXHOST_URL = "https://vortexhost.pages.dev";
 
@@ -56,6 +56,87 @@ const CATEGORIES = [
 
 let sar = false;
 
+function applyRedWhiteTheme() {
+  const root = document.documentElement;
+  root.style.setProperty("--bg", "#ffffff");
+  root.style.setProperty("--surface", "#ffffff");
+  root.style.setProperty("--card", "#ffffff");
+  root.style.setProperty("--text", "#111827");
+  root.style.setProperty("--muted", "#6b7280");
+  root.style.setProperty("--primary", "#dc2626");
+  root.style.setProperty("--accent", "#ef4444");
+  root.style.setProperty("--border", "#fecaca");
+  root.style.setProperty("--ok", "#dc2626");
+  root.style.setProperty("--err", "#991b1b");
+
+  const styleId = "p1-red-white-theme";
+  let styleTag = document.getElementById(styleId);
+  if (!styleTag) {
+    styleTag = document.createElement("style");
+    styleTag.id = styleId;
+    document.head.appendChild(styleTag);
+  }
+
+  styleTag.textContent = `
+    body, .page, main, section, .container, .wrapper, .content {
+      background-color: #ffffff !important;
+      color: #111827 !important;
+    }
+    header, nav, .navbar, .topbar, .hero, .banner {
+      background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%) !important;
+      color: #ffffff !important;
+      border-color: #ef4444 !important;
+    }
+    header *, nav *, .navbar *, .topbar *, .hero *, .banner * {
+      color: #ffffff !important;
+    }
+    .card, .cat, .tile, .box, .panel, .plan-card, .order-box, form, input, select, textarea {
+      background-color: #ffffff !important;
+      color: #111827 !important;
+      border: 1px solid #fecaca !important;
+      box-shadow: 0 6px 20px rgba(220, 38, 38, 0.08) !important;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid #dc2626 !important;
+      border-color: #dc2626 !important;
+    }
+    button, .btn, .btn-p, a.btn {
+      background-color: #dc2626 !important;
+      color: #ffffff !important;
+      border: 1px solid #b91c1c !important;
+    }
+    button:hover, .btn:hover, .btn-p:hover, a.btn:hover {
+      background-color: #b91c1c !important;
+      color: #ffffff !important;
+    }
+    .btn-d, .badge, .pill, .tag, .tab {
+      background-color: #fef2f2 !important;
+      color: #dc2626 !important;
+      border: 1px solid #fca5a5 !important;
+    }
+    .tab.active, .tab[aria-selected="true"] {
+      background-color: #dc2626 !important;
+      color: #ffffff !important;
+      border-color: #dc2626 !important;
+    }
+    .price, .plan-name, h1, h2, h3 {
+      color: #b91c1c !important;
+    }
+    header h1, header h2, header h3, .hero h1, .hero h2, .hero h3 {
+      color: #ffffff !important;
+    }
+    .tile .tile-row, .tile .tile-title {
+      background: rgba(153, 27, 27, 0.88) !important;
+      color: #ffffff !important;
+    }
+    footer {
+      background-color: #fef2f2 !important;
+      color: #991b1b !important;
+      border-top: 2px solid #dc2626 !important;
+    }
+  `;
+}
+
 function getActiveUrl() {
   if (window.location.protocol === "http:" || window.location.protocol === "https:") {
     return window.location.href.split("?")[0];
@@ -71,7 +152,7 @@ function setTextById(id, value) {
 function applyBrand() {
   const activeUrl = getActiveUrl();
   document.title = `${SITE_NAME} | الخوادم السحابية`;
-  setTextById("brandHeader", `🧊 ${SITE_NAME}`);
+  setTextById("brandHeader", `🔴 ${SITE_NAME}`);
   setTextById("domainPill", `${VORTEXHOST_SLUG} • ${activeUrl}`);
   setTextById("heroDesc", `حلول سحابية سريعة ومستقرة في ${SITE_NAME} لخدمة أصحاب السيرفرات والمشاريع.`);
   setTextById("orderTitle", `إرسال طلب خطة — ${SITE_NAME}`);
@@ -102,12 +183,12 @@ async function copySiteUrl() {
   try {
     await navigator.clipboard.writeText(urlToCopy);
     if (msg) {
-      msg.style.color = "var(--ok, #22c55e)";
+      msg.style.color = "#dc2626";
       msg.textContent = `تم نسخ رابط ${SITE_NAME}: ${urlToCopy}`;
     }
   } catch (_) {
     if (msg) {
-      msg.style.color = "var(--ok, #22c55e)";
+      msg.style.color = "#dc2626";
       msg.textContent = `رابط ${SITE_NAME}: ${urlToCopy}`;
     }
   }
@@ -218,8 +299,8 @@ function buildDiscordPayload() {
     content: `طلب جديد من **${d.personName}**`,
     embeds: [
       {
-        title: `🧊 طلب خطة جديد — ${SITE_NAME}`,
-        color: 2450155,
+        title: `🔴 طلب خطة جديد — ${SITE_NAME}`,
+        color: 14427686,
         fields: [
           { name: "اسم الشخص", value: d.personName, inline: true },
           { name: "طريقة الدفع", value: d.payment, inline: true },
@@ -237,14 +318,13 @@ function copyReq() {
   const msg = getMsgEl();
   navigator.clipboard.writeText(reqText()).then(() => {
     if (msg) {
-      msg.style.color = "var(--ok, #22c55e)";
+      msg.style.color = "#dc2626";
       msg.textContent = "تم نسخ تفاصيل الطلب!";
     }
   }).catch(() => {});
 }
 
 async function sendToDiscordWebhook(payload) {
-  // محاولة 1: إرسال JSON قياسي وقراءة الاستجابة
   try {
     const res = await fetch(DISCORD_WEBHOOK_URL, {
       method: "POST",
@@ -256,7 +336,6 @@ async function sendToDiscordWebhook(payload) {
     }
     throw new Error(`HTTP_${res.status}`);
   } catch (err) {
-    // محاولة 2: إرسال عبر FormData لتجاوز قيود preflight في بعض المتصفحات
     try {
       const formData = new FormData();
       formData.append("payload_json", JSON.stringify(payload));
@@ -287,7 +366,7 @@ async function submitOrder(e) {
 
   if (!d.personName) {
     if (msg) {
-      msg.style.color = "var(--err, #ef4444)";
+      msg.style.color = "#991b1b";
       msg.textContent = "يرجى إدخال اسم الشخص قبل تأكيد الطلب.";
     }
     return false;
@@ -295,7 +374,7 @@ async function submitOrder(e) {
 
   if (btn) btn.disabled = true;
   if (msg) {
-    msg.style.color = "var(--muted, #94a3b8)";
+    msg.style.color = "#6b7280";
     msg.textContent = "جاري إرسال الطلب تلقائياً إلى روم الطلبات في ديسكورد...";
   }
 
@@ -304,7 +383,7 @@ async function submitOrder(e) {
 
   if (sendResult.ok) {
     if (msg) {
-      msg.style.color = "var(--ok, #22c55e)";
+      msg.style.color = "#dc2626";
       msg.textContent = `تم إرسال طلب (${d.personName}) تلقائياً إلى روم الطلبات في ديسكورد!`;
     }
     if (form && typeof form.reset === "function") {
@@ -315,7 +394,7 @@ async function submitOrder(e) {
       await navigator.clipboard.writeText(plainText);
     } catch (_) {}
     if (msg) {
-      msg.style.color = "var(--err, #ef4444)";
+      msg.style.color = "#991b1b";
       msg.textContent = `تعذر الإرسال التلقائي إلى ديسكورد، وتم نسخ الطلب للحافظة:\n\n${plainText}`;
     }
   }
@@ -344,6 +423,7 @@ function bindOrderEvents() {
 }
 
 function initStore() {
+  applyRedWhiteTheme();
   applyBrand();
   renderShowcase();
   renderCats();
